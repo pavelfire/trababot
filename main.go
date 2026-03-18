@@ -1,8 +1,12 @@
 package main
 
+const(
+	tgBotHost = "api.telegram.org"
+)
+
 func main(){
-	t:= mustToken()
-	
+	tgClient:=teegram.New(mustToken())
+
 }
 
 func mustToken()string{
