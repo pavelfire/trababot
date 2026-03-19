@@ -11,7 +11,7 @@ func (p *ProcessorTg) doCmd(text string, chatID int, username string) error {
 
 	log.Printf("got new command: '%s' from '%s'", text, username)
 
-	if isAddCmd(text){
+	if isAddCmd(text) {
 
 	}
 
@@ -27,44 +27,45 @@ func (p *ProcessorTg) doCmd(text string, chatID int, username string) error {
 	}
 }
 
-func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string)(err error){
-	defer func(){err=e.WrapIfErr("can't do command: save page", err)}()
+func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err error) {
+	defer func() { err = e.WrapIfErr("can't do command: save page", err) }()
 
-	sendMsg:= NewMessageSender(chatID, p.tg)
-	page:=&storage.Page{
-		URL: pageUrl,
+	page := &storage.Page{
+		URL:      pageUrl,
 		UserName: username,
 	}
 
-	isExists, err:=p.storage.IsExists(page)
-	if err!= nil{
+	isExists, err := p.storage.IsExists(page)
+	if err != nil {
 		return err
 	}
-	if isExists{
-		// return p.tg.SendMessage(chatID, msgAlreadyExists)
-		return sendMsg(msgAlreadyExists)
+	if isExists {
+		return p.tg.SendMessage(chatID, msgAlreadyExists)
 	}
 
-	if err:=p.storage.Save(page); err!=nil{
+	if err := p.storage.Save(page); err != nil {
 		return err
 	}
 
-	if err:=p.tg.SendMessage(chatID, msgSaved); err!=nil{
+	if err := p.tg.SendMessage(chatID, msgSaved); err != nil {
+		return err
+	}
+	return nil
+}
 
+func(p *ProcessorTg) SendRandom(chatID int, username string) (err error){
+	defer func() {err=e.WrapIfErr("can't do cammand: send random page", err)}()
+
+	page, err:=p.storage.PickRandom(username)
+	if err!=nil{
+		
 	}
 }
 
-//функция замыкание
-func NewMessageSender(chatID int, tg *telegram.Client) func(string) error{
-	return func(msg string) error{
-		return tg.SendMessage(chatID, msg)
-	}
-}
-
-func isAddCmd(text string)bool{
+func isAddCmd(text string) bool {
 	return isUrl(text)
 }
 
-func isUrl(text string)bool{
+func isUrl(text string) bool {
 	return strings.HasPrefix(text, "http")
 }
