@@ -6,7 +6,7 @@ type Storage struct {
 
 const defaultPerm = 0774
 
-var ErrNoSavedPages = errors.New("no saved pages for user")
+// var ErrNoSavedPages = errors.New("no saved pages for user")
 
 func New(basePath string) Storage {
 	return Storage{basePath: basePath}
@@ -51,7 +51,7 @@ if err!=nil{
 }
 
 if len(files)==0{
-	return nil, ErrNoSavedPages
+	return nil, storage.ErrNoSavedPages
 }
 
 rand.Seed(time.Now().UnixNano())

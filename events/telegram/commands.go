@@ -53,12 +53,16 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err
 	return nil
 }
 
-func(p *ProcessorTg) SendRandom(chatID int, username string) (err error){
-	defer func() {err=e.WrapIfErr("can't do cammand: send random page", err)}()
+func (p *ProcessorTg) SendRandom(chatID int, username string) (err error) {
+	defer func() { err = e.WrapIfErr("can't do cammand: send random page", err) }()
 
-	page, err:=p.storage.PickRandom(username)
-	if err!=nil{
-		
+	page, err := p.storage.PickRandom(username)
+	if err != nil && !errors.Is(err, files.storage.ErrNoSavedPages) {
+		return err
+	}
+
+	if err != nil {
+		return p.tg.SendMessage(chatID, msgNoSavedPages)
 	}
 }
 
