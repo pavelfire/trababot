@@ -1,5 +1,18 @@
 package files
 
+import (
+	"encoding/gob"
+	"errors"
+	"fmt"
+	"os"
+	"math/rand"
+	"path/filepath"
+	"time"
+
+	"trababot/lib/e"
+	"trababot/storage"
+)
+
 type Storage struct {
 	basePath string
 }
@@ -15,9 +28,9 @@ func New(basePath string) Storage {
 func (s Storage) Save(page *storage.Page) (err error) {
 	defer func() { err = e.WrapIfErr("can't save page", err) }()
 
-	fPath := filePath.Join(s.basePath, page.UserName)
+	fPath := filepath.Join(s.basePath, page.UserName)
 
-	if err := os.MkdirAll(filePath, defaultPerm); err != nil {
+	if err := os.MkdirAll(fPath, defaultPerm); err != nil {
 		return err
 	}
 	fName, err := fileName(page)
@@ -25,7 +38,7 @@ func (s Storage) Save(page *storage.Page) (err error) {
 		return err
 	}
 
-	fPath = filePath.Join(fPath, fName)
+	fPath = filepath.Join(fPath, fName)
 
 	file, err := os.Create(fPath)
 	if err != nil {
@@ -43,27 +56,27 @@ func (s Storage) Save(page *storage.Page) (err error) {
 func (s Storage) PickRandom(userName string)(page *storage.Page, err error) {
 	defer func(){err=e.WrapIfErr("can't pick random page", err)}()
 
-path:=filePath.Join(s.pasePath, userName)
+	path := filepath.Join(s.basePath, userName)
 
-files, err:=os.ReadDir(path)
-if err!=nil{
-	returnnil, err
-}
+	files, err := os.ReadDir(path)
+	if err != nil {
+		return nil, err
+	}
 
-if len(files)==0{
-	return nil, storage.ErrNoSavedPages
-}
+	if len(files) == 0 {
+		return nil, storage.ErrNoSavedPages
+	}
 
-rand.Seed(time.Now().UnixNano())
-n:=rand.Int(len(files))
+	rand.Seed(time.Now().UnixNano())
+	n := rand.Intn(len(files))
 
-	file:=files[n]
+	file := files[n]
 
-	return s.decodePage(filePath.Join(path, file.Name()))
+	return s.decodePage(filepath.Join(path, file.Name()))
 }
 
 func (s Storage) Remove(p *storage.Page) error{
-	fileName, err:=filename(p)
+	fileName, err := fileName(p)
 	if err!=nil{
 		return e.Wrap("can't remove file", err)
 	}

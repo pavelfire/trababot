@@ -1,5 +1,14 @@
 package telegram
 
+import (
+	"errors"
+
+	"trababot/clients/telegram"
+	"trababot/events"
+	"trababot/lib/e"
+	"trababot/storage"
+)
+
 type ProcessorTg struct {
 	tg      *telegram.Client
 	offset  int
@@ -14,6 +23,7 @@ type Meta struct {
 var (
 	ErrUnknownEventType = errors.New("unknown event type")
 	ErrUnknownMetaType  = errors.New("unknown meta type")
+	ErrUnknownCommand   = errors.New("unknown command")
 )
 
 func New(client *telegram.Client, storage storage.Storage) *ProcessorTg {
@@ -53,13 +63,12 @@ func (p *ProcessorTg) Process(event events.Event) error {
 	}
 }
 
-func (p *ProcessorTg) processMessage(event events.Event) {
-	meta, err := meta(event)
-	if err!= nil{
+func (p *ProcessorTg) processMessage(event events.Event) error {
+	m, err := meta(event)
+	if err != nil {
 		return e.Wrap("can't process message", err)
 	}
-
-	
+	return p.doCmd(event.Text, m.ChatID, m.Username)
 }
 
 func meta(event events.Event) (Meta, error) {

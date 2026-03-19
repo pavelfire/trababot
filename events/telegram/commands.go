@@ -1,5 +1,14 @@
 package telegram
 
+import (
+	"errors"
+	"log"
+	"strings"
+
+	"trababot/lib/e"
+	"trababot/storage"
+)
+
 const (
 	RndCmd   = "/rnd"
 	StartCmd = "/start"
@@ -25,6 +34,18 @@ func (p *ProcessorTg) doCmd(text string, chatID int, username string) error {
 	default:
 		return e.Wrap("unknown command", ErrUnknownCommand)
 	}
+}
+
+func (p *ProcessorTg) handleRnd(chatID int, username string) error {
+	return p.SendRandom(chatID, username)
+}
+
+func (p *ProcessorTg) handleStart(chatID int, username string) error {
+	return p.tg.SendMessage(chatID, msgHello)
+}
+
+func (p *ProcessorTg) handleHelp(chatID int, username string) error {
+	return p.tg.SendMessage(chatID, msgHelp)
 }
 
 func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err error) {
@@ -54,16 +75,16 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err
 }
 
 func (p *ProcessorTg) SendRandom(chatID int, username string) (err error) {
-	defer func() { err = e.WrapIfErr("can't do cammand: send random page", err) }()
+	defer func() { err = e.WrapIfErr("can't do command: send random page", err) }()
 
 	page, err := p.storage.PickRandom(username)
-	if err != nil && !errors.Is(err, files.storage.ErrNoSavedPages) {
+	if err != nil && !errors.Is(err, storage.ErrNoSavedPages) {
 		return err
 	}
-
 	if err != nil {
 		return p.tg.SendMessage(chatID, msgNoSavedPages)
 	}
+	return p.tg.SendMessage(chatID, page.URL)
 }
 
 func isAddCmd(text string) bool {

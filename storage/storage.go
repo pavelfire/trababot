@@ -1,5 +1,14 @@
 package storage
 
+import (
+	"crypto/sha1"
+	"errors"
+	"fmt"
+	"io"
+
+	"trababot/lib/e"
+)
+
 type Storage interface {
 	Save(p *Page)error
 	PickRandom(userName string)(*Page, error)

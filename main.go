@@ -1,12 +1,18 @@
 package main
 
-const(
+import (
+	"flag"
+	"log"
+
+	tg "trababot/clients/telegram"
+)
+
+const (
 	tgBotHost = "api.telegram.org"
 )
 
-func main(){
-	tgClient:=teegram.New(mustToken())
-
+func main() {
+	_ = tg.New(tgBotHost, mustToken())
 }
 
 func mustToken()string{

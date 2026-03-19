@@ -1,11 +1,14 @@
 package telegram
 
 import (
-	"fmt"
+	"encoding/json"
+	"io"
 	"net/http"
 	"net/url"
 	"path"
 	"strconv"
+
+	"trababot/lib/e"
 )
 
 type Client struct {
@@ -31,7 +34,7 @@ func newBasePath(token string) string {
 	return "bot" + token
 }
 
-func (c *Client) Updates(offset int, limit int) ([]Update, error) {
+func (c *Client) Updates(offset int, limit int) (res []Update, err error) {
 	defer func() { err = e.WrapIfErr("can't get updates", err) }()
 
 	q := url.Values{}
@@ -43,11 +46,11 @@ func (c *Client) Updates(offset int, limit int) ([]Update, error) {
 		return nil, err
 	}
 
-	var res UpdatesResponse
-	if err := json.Unmarshal(data, &res); err != nil {
+	var resp UpdatesResponse
+	if err := json.Unmarshal(data, &resp); err != nil {
 		return nil, err
 	}
-	return res.Result, nil
+	return resp.Result, nil
 }
 
 func (c *Client) SendMessage(chatID int, text string) error {
@@ -55,7 +58,7 @@ func (c *Client) SendMessage(chatID int, text string) error {
 	q.Add("chat_id", strconv.Itoa(chatID))
 	q.Add("text", text)
 
-	_,err:=c.deRequest(sendMessageMethod, q)
+	_, err := c.doRequest(sendMessageMethod, q)
 	if err!=nil{
 		return e.Wrap("can't send message", err)
 	}
