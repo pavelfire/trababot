@@ -30,6 +30,7 @@ func (p *ProcessorTg) doCmd(text string, chatID int, username string) error {
 func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string)(err error){
 	defer func(){err=e.WrapIfErr("can't do command: save page", err)}()
 
+	sendMsg:= NewMessageSender(chatID, p.tg)
 	page:=&storage.Page{
 		URL: pageUrl,
 		UserName: username,
@@ -40,7 +41,23 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string)(err 
 		return err
 	}
 	if isExists{
-		return p.tg.SendMessage(c)
+		// return p.tg.SendMessage(chatID, msgAlreadyExists)
+		return sendMsg(msgAlreadyExists)
+	}
+
+	if err:=p.storage.Save(page); err!=nil{
+		return err
+	}
+
+	if err:=p.tg.SendMessage(chatID, msgSaved); err!=nil{
+
+	}
+}
+
+//функция замыкание
+func NewMessageSender(chatID int, tg *telegram.Client) func(string) error{
+	return func(msg string) error{
+		return tg.SendMessage(chatID, msg)
 	}
 }
 
