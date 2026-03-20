@@ -32,7 +32,7 @@ cd trababot
 go build -o trababot .
 
 # Запуск (токен обязателен)
-./trababot -token-bot-token="YOUR_BOT_TOKEN"
+./trababot -tg-bot-token="YOUR_BOT_TOKEN"
 ```
 
 ## Структура проекта
@@ -41,33 +41,26 @@ go build -o trababot .
 trababot/
 ├── main.go                 # Точка входа
 ├── clients/
-│   └── telegram/          # HTTP-клиент для Telegram API
+│   └── telegram/           # HTTP-клиент для Telegram API
 ├── consumer/
-│   └── event-consumer/    # Обработчик событий (long polling)
+│   └── event-consumer/     # Обработчик событий (long polling)
 ├── events/
-│   └── telegram/          # Обработка команд и сообщений
+│   └── telegram/           # Обработка команд и сообщений
 ├── storage/
-│   └── files/             # Файловое хранилище (gob)
-└── lib/
-    └── e/                 # Утилиты для обработки ошибок
+│   ├── sqlite/             # SQLite-хранилище (основное)
+│   └── files/              # Файловое хранилище (gob, альтернатива)
+├── lib/
+│   └── e/                  # Утилиты для обработки ошибок
+└── data/
+    └── sqlite/             # База данных SQLite (создаётся автоматически)
 ```
 
 ## Хранилище
 
-Сохранённые страницы хранятся в директории `storage/` в формате:
-```
-storage/
-└── {username}/
-    └── {hash}.gob    # Файл с данными страницы (URL, username)
-```
+По умолчанию данные хранятся в SQLite по пути `data/sqlite/storage.db`. Файл создаётся автоматически при первом запуске.
+
+Директория `data/` добавлена в `.gitignore` — локальная база не попадает в репозиторий.
 
 ## Лицензия
 
 MIT
-
-
-go build
-./trababot -tg-bot-token 'dfdfd'
-
-mkdir files_storage
-https://www.youtube.com/watch?v=A6HsiFQ6UgY&list=PLFAQFisfyqlWDwouVTUztKX2wUjYQ4T3l&index=7
