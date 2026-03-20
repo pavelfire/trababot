@@ -11,6 +11,7 @@ type Storage struct {
 	db *sql.DB
 }
 
+// New creates a new SQLite storage.
 func New(path string) (*Storage, error) {
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
@@ -52,4 +53,22 @@ func (s *Storage) PickRandom(ctx context.Context, userName string) (*storage.Pag
 	}, nil
 }
 
+func (s *Storage) Remove(ctx context.Context, page *storage.Page) error {
+	q := `DELETE FROM pages WHERE url = ? AND user_name = ?`
+	if _, err := s.db.ExecContext(ctx, q, page.URL, page.UserName); err != nil {
+		return fmt.Errorf("can't remove page: %w", err)
+	}
+	return nil
+}
 
+// IsExists checks if page exists in storage.
+func (s *Storage) IsExists(ctx context.Context, page *storage.Page) (bool, error) {
+	q := `SELECT COUNT(*) FROM pages WHERE url = ? AND user_name = ?`
+
+	var count int
+
+	if err := s.db.QueryRowContext(ctx, q, page.URL, page.UserName).Scan(&count); err != nil {
+		return false, fmt.Errorf("can't check if page exists: %w", err)
+	}
+	return count > 0, nil
+}
