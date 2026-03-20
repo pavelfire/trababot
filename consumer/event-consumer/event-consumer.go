@@ -38,6 +38,10 @@ func (c Consumer) Start() error {
 	}
 }
 
+/*
+1. Потеря событий: ретраи, возвращение в хранилище, фоллбэк, подтверждение
+*/
+
 func (c *Consumer) handleEvents(events []events.Event) error {
 	for _, event := range events {
 		log.Printf("got new event: %s", event.Text)
