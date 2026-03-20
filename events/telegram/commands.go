@@ -1,6 +1,7 @@
 package telegram
 
 import (
+	"context"
 	"errors"
 	"log"
 	"strings"
@@ -44,7 +45,7 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err
 		UserName: username,
 	}
 
-	isExists, err := p.storage.IsExists(page)
+	isExists, err := p.storage.IsExists(context.Background(), page)
 	if err != nil {
 		return err
 	}
@@ -52,7 +53,7 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err
 		return p.tg.SendMessage(chatID, msgAlreadyExists)
 	}
 
-	if err := p.storage.Save(page); err != nil {
+	if err := p.storage.Save(context.Background(), page); err != nil {
 		return err
 	}
 
@@ -65,7 +66,7 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err
 func (p *ProcessorTg) sendRandom(chatID int, username string) (err error) {
 	defer func() { err = e.WrapIfErr("can't do command: send random page", err) }()
 
-	page, err := p.storage.PickRandom(username)
+	page, err := p.storage.PickRandom(context.Background(), username)
 	if err != nil && !errors.Is(err, storage.ErrNoSavedPages) {
 		return err
 	}
@@ -76,7 +77,7 @@ func (p *ProcessorTg) sendRandom(chatID int, username string) (err error) {
 		return err
 	}
 
-	return p.storage.Remove(page)
+	return p.storage.Remove(context.Background(), page)
 }
 
 func (p *ProcessorTg) sendHelp(chatID int) error {

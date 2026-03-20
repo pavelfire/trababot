@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"trababot/storage"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 type Storage struct {
@@ -71,4 +72,14 @@ func (s *Storage) IsExists(ctx context.Context, page *storage.Page) (bool, error
 		return false, fmt.Errorf("can't check if page exists: %w", err)
 	}
 	return count > 0, nil
+}
+
+func (s *Storage) Init(ctx context.Context) error {
+	q := `CREATE TABLE IF NOT EXISTS pages (url TEXT, user_name TEXT)`
+
+	_, err := s.db.ExecContext(ctx, q)
+	if err != nil {
+		return fmt.Errorf("can't create table: %w", err)
+	}
+	return nil
 }
