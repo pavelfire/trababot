@@ -5,6 +5,7 @@ import (
 	"log"
 
 	tgClient "trababot/clients/telegram"
+	"trababot/consumer/event-consumer"
 	"trababot/events/telegram"
 	"trababot/storage/files"
 )
