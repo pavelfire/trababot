@@ -68,7 +68,10 @@ func (p *ProcessorTg) processMessage(event events.Event) error {
 	if err != nil {
 		return e.Wrap("can't process message", err)
 	}
-	return p.doCmd(event.Text, m.ChatID, m.Username)
+	if err:=p.doCmd(event.Text, m.ChatID, m.Username); err!=nil{
+		return e.Wrap("can't process message", err)
+	}
+	return nil
 }
 
 func meta(event events.Event) (Meta, error) {
