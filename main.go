@@ -4,21 +4,34 @@ import (
 	"flag"
 	"log"
 
-	tg "trababot/clients/telegram"
+	tgClient "trababot/clients/telegram"
+	"trababot/events/telegram"
+	"trababot/storage/files"
 )
 
 const (
-	tgBotHost = "api.telegram.org"
+	tgBotHost   = "api.telegram.org"
+	storagePath = "storage"
+	batchSize   = 100
 )
 
 func main() {
-	_ = tg.New(tgBotHost, mustToken())
+	eventsProcessor := telegram.New(
+		tgClient.New(tgBotHost, mustToken()),
+		files.New(storagePath),
+	)
+	log.Print("service started")
+
+	consumer:=event_consumer.New(eventsProcessor, eventsProcessor, batchSize)
+	if err:=consumer.Start();err!=nil{
+		log.Fatal("service is stopped",err)
+	}
 }
 
-func mustToken()string{
+func mustToken() string {
 	token := flag.String("token-bot-token", "", "Token for the telegram bot")
 	flag.Parse()
-	if *token == ""{
+	if *token == "" {
 		log.Fatal("token is required")
 	}
 	return *token
