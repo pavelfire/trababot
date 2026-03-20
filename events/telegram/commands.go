@@ -21,31 +21,19 @@ func (p *ProcessorTg) doCmd(text string, chatID int, username string) error {
 	log.Printf("got new command: '%s' from '%s'", text, username)
 
 	if isAddCmd(text) {
-
+		return p.savePage(chatID, text, username)
 	}
 
 	switch text {
 	case RndCmd:
-		return p.handleRnd(chatID, username)
+		return p.sendRandom(chatID, username)
 	case StartCmd:
-		return p.handleStart(chatID, username)
+		return p.sendHello(chatID)
 	case HelpCmd:
-		return p.handleHelp(chatID, username)
+		return p.sendHelp(chatID)
 	default:
-		return e.Wrap("unknown command", ErrUnknownCommand)
+		return p.tg.SendMessage(chatID, msgUnknownCommand)
 	}
-}
-
-func (p *ProcessorTg) handleRnd(chatID int, username string) error {
-	return p.SendRandom(chatID, username)
-}
-
-func (p *ProcessorTg) handleStart(chatID int, username string) error {
-	return p.tg.SendMessage(chatID, msgHello)
-}
-
-func (p *ProcessorTg) handleHelp(chatID int, username string) error {
-	return p.tg.SendMessage(chatID, msgHelp)
 }
 
 func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err error) {
@@ -74,17 +62,29 @@ func (p *ProcessorTg) savePage(chatID int, pageUrl string, username string) (err
 	return nil
 }
 
-func (p *ProcessorTg) SendRandom(chatID int, username string) (err error) {
+func (p *ProcessorTg) sendRandom(chatID int, username string) (err error) {
 	defer func() { err = e.WrapIfErr("can't do command: send random page", err) }()
 
 	page, err := p.storage.PickRandom(username)
 	if err != nil && !errors.Is(err, storage.ErrNoSavedPages) {
 		return err
 	}
-	if err != nil {
+	if errors.Is(err, storage.ErrNoSavedPages) {
 		return p.tg.SendMessage(chatID, msgNoSavedPages)
 	}
-	return p.tg.SendMessage(chatID, page.URL)
+	if err := p.tg.SendMessage(chatID, page.URL); err != nil {
+		return err
+	}
+
+	return p.storage.Remove(page)
+}
+
+func (p *ProcessorTg) sendHelp(chatID int) error {
+	return p.tg.SendMessage(chatID, msgHelp)
+}
+
+func (p *ProcessorTg) sendHello(chatID int) error {
+	return p.tg.SendMessage(chatID, msgHello)
 }
 
 func isAddCmd(text string) bool {
