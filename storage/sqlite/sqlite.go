@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"os"
+	"path/filepath"
 	"trababot/storage"
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -14,6 +16,13 @@ type Storage struct {
 
 // New creates a new SQLite storage.
 func New(path string) (*Storage, error) {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return nil, fmt.Errorf("can't create storage directory: %w", err)
+	}
+	if info, err := os.Stat(path); err == nil && info.IsDir() {
+		return nil, fmt.Errorf("database path is a directory, not a file - remove it with: rm -rf %s", path)
+	}
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return nil, fmt.Errorf("can't open database: %w", err)
