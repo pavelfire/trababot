@@ -64,3 +64,10 @@ storage/
 ## Лицензия
 
 MIT
+
+
+go build
+./trababot -tg-bot-token 'dfdfd'
+
+mkdir files_storage
+https://www.youtube.com/watch?v=A6HsiFQ6UgY&list=PLFAQFisfyqlWDwouVTUztKX2wUjYQ4T3l&index=7
